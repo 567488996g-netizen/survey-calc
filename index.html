@@ -1,160 +1,330 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>โปรแกรมคำนวณงานสำรวจ</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#1a1d21;--mut:#6b7280;--bd:#d8dce2;--ac:#0b6e4f;--acx:#fff;--hi:#e8f3ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b1f25;--tx:#eceff3;--mut:#9aa3af;--bd:#343a43;--ac:#3ecf9a;--acx:#06281c;--hi:#17302a}}
-:root[data-theme="dark"]{--bg:#111418;--card:#1b1f25;--tx:#eceff3;--mut:#9aa3af;--bd:#343a43;--ac:#3ecf9a;--acx:#06281c;--hi:#17302a}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2430;--muted:#6b7585;--accent:#1565c0;--line:#d9dee6;--sec:#e8eef7}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"Sarabun","Noto Sans Thai",system-ui,sans-serif;padding:14px;max-width:560px;margin-inline:auto}
-h1{font-size:1.15rem;margin:6px 0 12px}
-.tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
-.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-.card h2{font-size:.95rem;margin:0 0 10px;color:var(--mut)}
+body{margin:0;font-family:-apple-system,system-ui,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--accent);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;font-weight:600;font-size:18px}
+nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;padding:12px 14px;border:0;background:none;font-size:15px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit}
+nav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+h2{font-size:17px;margin:0 0 8px}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0;line-height:1.5}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,textarea{width:100%;font-size:18px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
-input{width:100%;padding:11px;font-size:16px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-family:inherit}
-input:focus{outline:2px solid var(--ac);border-color:transparent}
-.btns{display:flex;gap:8px;margin-top:12px}
-.btn{flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}
-.btn.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-.res{background:var(--hi);border-radius:10px;padding:10px 12px;margin-top:10px;font-variant-numeric:tabular-nums}
-.res b{display:block;font-size:1.05rem}
-.res small{color:var(--mut)}
-.err{color:#d33;font-size:.85rem;margin-top:8px;min-height:1em}
-.hide{display:none}
-.hint{font-size:.78rem;color:var(--mut);margin-top:8px}
+button.go{width:100%;margin-top:14px;padding:13px;font-size:17px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-family:inherit}
+button.sec{background:var(--sec);color:var(--accent)}
+.res{margin-top:14px;padding:12px;border-radius:10px;background:#eef6ee;font-size:15px;line-height:1.8}
+.res b{font-variant-numeric:tabular-nums}
+.err{background:#fdecea;color:#b71c1c}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<h1>📐 โปรแกรมคำนวณงานสำรวจ</h1>
-<div class="tabs">
-  <button id="t1" class="on" onclick="tab(1)">AZ &amp; DIST</button>
-  <button id="t2" onclick="tab(2)">หาพิกัดจาก AZ+ระยะ</button>
-</div>
+<header>โปรแกรมคำนวณงานสำรวจ</header>
+<nav>
+  <button data-tab="az" class="on" onclick="show('az')">AZ &amp; DIST</button>
+  <button data-tab="fwd" onclick="show('fwd')">พิกัดจาก AZ+ระยะ</button>
+  <button data-tab="area" onclick="show('area')">พื้นที่</button>
+  <button data-tab="ang" onclick="show('ang')">แปลงมุม</button>
+  <button data-tab="ch" onclick="show('ch')">Left Line</button>
+</nav>
 
-<!-- TAB 1 -->
-<div id="p1">
-  <div class="card">
-    <h2>จุดตั้งกล้อง (INST)</h2>
-    <div class="row">
-      <div><label>N (INST)</label><input id="ni" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div><label>E (INST)</label><input id="ei" type="text" inputmode="decimal" autocomplete="off"></div>
-    </div>
-  </div>
-  <div class="card">
-    <h2>จุดเล็ง (FS)</h2>
-    <div class="row">
-      <div><label>N (FS)</label><input id="nf" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div><label>E (FS)</label><input id="ef" type="text" inputmode="decimal" autocomplete="off"></div>
-    </div>
-    <div class="btns">
-      <button class="btn p" onclick="calc1()">คำนวณ</button>
-      <button class="btn" onclick="clr1()">ล้างผลลัพธ์</button>
-    </div>
-    <div class="err" id="e1"></div>
-    <div id="out1"></div>
-  </div>
-</div>
+<main>
 
-<!-- TAB 2 -->
-<div id="p2" class="hide">
+<!-- ============ 1. AZ & DIST ============ -->
+<section data-tab="az">
   <div class="card">
-    <h2>จุดเริ่มต้น</h2>
+    <h2>1) จุดตั้งกล้อง (INST)</h2>
     <div class="row">
-      <div><label>N</label><input id="n0" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div><label>E</label><input id="e0" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label>N</label><input id="i_n" inputmode="decimal" placeholder="เช่น 1500.000"></div>
+      <div><label>E</label><input id="i_e" inputmode="decimal" placeholder="เช่น 2300.000"></div>
     </div>
+    <button class="go sec" onclick="setInst()">ยืนยัน INST</button>
+    <div id="azErr" class="res hidden"></div>
   </div>
+
+  <div class="card hidden" id="fsBox">
+    <h2>2) จุดเป้าหมาย (FS)</h2>
+    <p class="hint" id="instLabel"></p>
+    <div class="row">
+      <div><label>N</label><input id="f_n" inputmode="decimal"></div>
+      <div><label>E</label><input id="f_e" inputmode="decimal"></div>
+    </div>
+    <button class="go" onclick="addFS()">คำนวณ</button>
+    <div id="azRes" class="res hidden"></div>
+    <table id="azTable">
+      <thead><tr><th>FS</th><th>AZ (D M S)</th><th>AZ (°)</th><th>ระยะ (ม.)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="go sec" onclick="clearFS()">ล้างตาราง</button>
+  </div>
+</section>
+
+<!-- ============ 2. Forward ============ -->
+<section data-tab="fwd" class="hidden">
   <div class="card">
-    <h2>มุมแอซิมุท (AZ) และระยะ</h2>
-    <div class="row3">
-      <div><label>องศา °</label><input id="ad" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div><label>ลิปดา '</label><input id="am" type="text" inputmode="decimal" autocomplete="off"></div>
-      <div><label>ฟิลิปดา "</label><input id="as" type="text" inputmode="decimal" autocomplete="off"></div>
+    <h2>พิกัดจากมุมราบและระยะ</h2>
+    <div class="row">
+      <div><label>N เริ่มต้น</label><input id="s_n" inputmode="decimal"></div>
+      <div><label>E เริ่มต้น</label><input id="s_e" inputmode="decimal"></div>
     </div>
-    <div style="margin-top:10px"><label>ระยะ (DIST)</label><input id="dd" type="text" inputmode="decimal" autocomplete="off"></div>
-    <div class="btns">
-      <button class="btn p" onclick="calc2()">คำนวณ</button>
-      <button class="btn" onclick="clr2()">ล้างผลลัพธ์</button>
-    </div>
-    <div class="err" id="e2"></div>
-    <div id="out2"></div>
-    <div class="hint">N = N₀ + DIST·cos(AZ) , E = E₀ + DIST·sin(AZ)</div>
+    <label>มุมราบ AZ (D.MMSS หรือ องศาทศนิยม)</label>
+    <input id="s_az" inputmode="decimal" placeholder="เช่น 45 30 15 หรือ 45.504167">
+    <label>ระยะทาง (ม.)</label>
+    <input id="s_d" inputmode="decimal">
+    <button class="go" onclick="doForward()">คำนวณพิกัด</button>
+    <div id="fwdRes" class="res hidden"></div>
+    <p class="hint">มุมกรอกเป็น D M S คั่นด้วยเว้นวรรค เช่น 45 30 15 หรือกรอกเป็นทศนิยมก็ได้</p>
   </div>
-</div>
+</section>
+
+<!-- ============ 3. Area ============ -->
+<section data-tab="area" class="hidden">
+  <div class="card">
+    <h2>พื้นที่จากพิกัด (สูตร Shoelace)</h2>
+    <label>พิกัดจุด เรียงตามลำดับ 1 จุดต่อ 1 บรรทัด (N ช่องว่าง E)</label>
+    <textarea id="ar_pts" rows="7" placeholder="1500.000 2300.000&#10;1520.500 2340.250&#10;1480.200 2360.000"></textarea>
+    <p class="hint">ใช้จุด (.) เป็นทศนิยม ไม่ต้องใส่จุดปิดซ้ำ โปรแกรมปิดรูปให้อัตโนมัติ</p>
+    <button class="go" onclick="doArea()">คำนวณพื้นที่</button>
+    <div id="areaRes" class="res hidden"></div>
+  </div>
+</section>
+
+<!-- ============ 4. Angle converter ============ -->
+<section data-tab="ang" class="hidden">
+  <div class="card">
+    <h2>แปลงมุม D M S ↔ ทศนิยม</h2>
+    <label>มุม (D M S หรือ ทศนิยม)</label>
+    <input id="g_in" inputmode="decimal" placeholder="เช่น 120 15 30 หรือ 120.258333">
+    <button class="go" onclick="doAngle()">แปลง</button>
+    <div id="angRes" class="res hidden"></div>
+  </div>
+</section>
+
+<!-- ============ 5. Left Line ============ -->
+<section data-tab="ch" class="hidden">
+  <div class="card">
+    <h2>Left Line: 1) เส้นฐาน (จุด 1 → จุด 2)</h2>
+    <div class="row">
+      <div><label>N จุด 1</label><input id="c_n1" inputmode="decimal"></div>
+      <div><label>E จุด 1</label><input id="c_e1" inputmode="decimal"></div>
+    </div>
+    <div class="row">
+      <div><label>N จุด 2</label><input id="c_n2" inputmode="decimal"></div>
+      <div><label>E จุด 2</label><input id="c_e2" inputmode="decimal"></div>
+    </div>
+    <label>L = Chainage ของจุด 1</label>
+    <input id="c_L" inputmode="decimal" value="0">
+    <button class="go sec" onclick="setBase()">ยืนยันเส้นฐาน</button>
+    <div id="chErr" class="res hidden"></div>
+  </div>
+
+  <div class="card hidden" id="chBox">
+    <h2>2) จุดที่ต้องการคำนวณ</h2>
+    <p class="hint" id="baseLabel"></p>
+    <div class="row">
+      <div><label>N</label><input id="c_n3" inputmode="decimal"></div>
+      <div><label>E</label><input id="c_e3" inputmode="decimal"></div>
+    </div>
+    <button class="go" onclick="addCH()">คำนวณ</button>
+    <div id="chRes" class="res hidden"></div>
+    <table id="chTable">
+      <thead><tr><th>จุด</th><th>Chainage (ม.)</th><th>Offset (ม.)</th><th>ด้าน</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button class="go sec" onclick="clearCH()">ล้างตาราง</button>
+    <p class="hint">Offset บวก = ทางขวาของเส้นฐาน (ตามทิศจากจุด 1 ไปจุด 2) ค่าลบ = ทางซ้าย</p>
+  </div>
+</section>
+
+</main>
 
 <script>
-const $=id=>document.getElementById(id);
-// รับทั้งจุด (.) และจุลภาค (,) เป็นทศนิยม และตัดช่องว่างออก
-const num=id=>{
-  const v=$(id).value.trim().replace(/\s/g,"").replace(/,/g,".");
-  if(v===""||!/^-?\d*\.?\d+$|^-?\d+\.$/.test(v))return NaN;
-  return parseFloat(v);
-};
+const $ = id => document.getElementById(id);
 
-function tab(n){
-  $("p1").classList.toggle("hide",n!==1);
-  $("p2").classList.toggle("hide",n!==2);
-  $("t1").classList.toggle("on",n===1);
-  $("t2").classList.toggle("on",n===2);
+// รับตัวเลข ทั้งจุดและจุลภาค (สำหรับแป้นพิมพ์บางรุ่น)
+function num(v){
+  v = String(v).trim().replace(/\s+/g,'').replace(/,/g,'.');
+  if(v === '') return NaN;
+  return Number(v);
+}
+// แยกมุม D M S หรือทศนิยม -> องศาทศนิยม
+function parseAngle(str){
+  str = String(str).trim().replace(/,/g,'.');
+  if(!str) return NaN;
+  const neg = str.startsWith('-');
+  const parts = str.split(/[^0-9.]+/).filter(x => x !== '');
+  if(parts.length === 0) return NaN;
+  const nums = parts.map(Number);
+  if(nums.some(isNaN)) return NaN;
+  const [d=0, m=0, s=0] = nums;
+  return (neg ? -1 : 1) * (d + m/60 + s/3600);
+}
+function fmt(x, d){ return Number(x).toFixed(d); }
+function toDMS(deg){
+  deg = ((deg % 360) + 360) % 360;
+  let d = Math.floor(deg);
+  let mf = (deg - d) * 60;
+  let m = Math.floor(mf);
+  let s = (mf - m) * 60;
+  if(s >= 59.995){ s = 0; m++; }
+  if(m >= 60){ m = 0; d++; }
+  if(d >= 360) d -= 360;
+  return `${d}° ${String(m).padStart(2,'0')}' ${s.toFixed(2).padStart(5,'0')}"`;
+}
+function out(id, html, isErr){
+  const el = $(id);
+  el.className = 'res' + (isErr ? ' err' : '');
+  el.innerHTML = html;
 }
 
-function dms(g){
-  let t=Math.round(g*3600*100)/100;
-  if(t>=360*3600) t-=360*3600;
-  const d=Math.floor(t/3600);
-  const m=Math.floor((t-d*3600)/60);
-  const s=t-d*3600-m*60;
-  return `${d}° ${m}' ${s.toFixed(2)}"`;
+// ---------- Tabs ----------
+function show(name){
+  document.querySelectorAll('section[data-tab]').forEach(s => s.classList.toggle('hidden', s.dataset.tab !== name));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
 }
 
-let count=0;
-function calc1(){
-  const ni=num("ni"),ei=num("ei"),nf=num("nf"),ef=num("ef");
-  if([ni,ei,nf,ef].some(isNaN)){$("e1").textContent="กรุณากรอก N, E ของ INST และ FS ให้ครบ (เป็นตัวเลขเท่านั้น)";return}
-  $("e1").textContent="";
-  const dn=nf-ni,de=ef-ei;
-  const dist=Math.hypot(dn,de);
-  let g=Math.atan2(de,dn)*180/Math.PI;
-  if(g<0)g+=360;
-  count++;
-  const div=document.createElement("div");
-  div.className="res";
-  div.innerHTML=`<small>#${count} &nbsp; FS: N ${nf} , E ${ef}</small>
-    <b>AZ = ${dms(g)}</b>
-    <small>(${g.toFixed(4)}°)</small>
-    <b>DIST = ${dist.toFixed(4)}</b>`;
-  $("out1").prepend(div);
-  $("nf").value="";$("ef").value="";$("nf").focus();
+// ---------- 1. AZ & DIST ----------
+let inst = null, fsCount = 0;
+function setInst(){
+  const n = num($('i_n').value), e = num($('i_e').value);
+  if(!isFinite(n) || !isFinite(e)){
+    out('azErr', 'กรุณาใส่ N และ E ของ INST ให้ครบ', true);
+    return;
+  }
+  inst = {n, e};
+  $('azErr').classList.add('hidden');
+  $('fsBox').classList.remove('hidden');
+  $('instLabel').textContent = `INST: N ${fmt(n,3)}  E ${fmt(e,3)}`;
+  $('f_n').focus();
 }
-function clr1(){$("out1").innerHTML="";count=0;$("e1").textContent=""}
-
-function calc2(){
-  const n0=num("n0"),e0=num("e0"),dist=num("dd");
-  let d=num("ad"),m=num("am"),s=num("as");
-  if(isNaN(m))m=0; if(isNaN(s))s=0;
-  if([n0,e0,dist,d].some(isNaN)){$("e2").textContent="กรุณากรอก N, E, องศา และระยะ (เป็นตัวเลขเท่านั้น)";return}
-  $("e2").textContent="";
-  const az=d+m/60+s/3600, r=az*Math.PI/180;
-  const n=n0+dist*Math.cos(r), e=e0+dist*Math.sin(r);
-  const div=document.createElement("div");
-  div.className="res";
-  div.innerHTML=`<small>AZ ${az.toFixed(4)}° &nbsp; DIST ${dist}</small>
-    <b>N = ${n.toFixed(4)}</b>
-    <b>E = ${e.toFixed(4)}</b>`;
-  $("out2").prepend(div);
+function addFS(){
+  if(!inst){ out('azRes', 'กรุณายืนยัน INST ก่อน', true); return; }
+  const n = num($('f_n').value), e = num($('f_e').value);
+  if(!isFinite(n) || !isFinite(e)){ out('azRes', 'กรุณาใส่ N และ E ของ FS ให้ครบ', true); return; }
+  const dn = n - inst.n, de = e - inst.e;
+  let az = Math.atan2(de, dn) * 180 / Math.PI;
+  az = (az + 360) % 360;
+  const dist = Math.hypot(dn, de);
+  fsCount++;
+  out('azRes', `FS ${fsCount}: AZ <b>${toDMS(az)}</b> (${fmt(az,4)}°)<br>ระยะ <b>${fmt(dist,3)}</b> ม.`);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${fsCount}</td><td>${toDMS(az)}</td><td>${fmt(az,4)}</td><td>${fmt(dist,3)}</td>`;
+  $('azTable').querySelector('tbody').appendChild(tr);
+  $('f_n').value = ''; $('f_e').value = ''; $('f_n').focus();
 }
-function clr2(){$("out2").innerHTML="";$("e2").textContent=""}
+function clearFS(){
+  fsCount = 0;
+  $('azTable').querySelector('tbody').innerHTML = '';
+  $('azRes').classList.add('hidden');
+}
 
-["ni","ei","nf","ef"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")calc1()}));
-["n0","e0","ad","am","as","dd"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")calc2()}));
+// ---------- 2. Forward ----------
+function doForward(){
+  const n = num($('s_n').value), e = num($('s_e').value);
+  const az = parseAngle($('s_az').value), d = num($('s_d').value);
+  if(!isFinite(n) || !isFinite(e) || isNaN(az) || !isFinite(d)){
+    out('fwdRes', 'กรุณาใส่ N, E, มุม AZ และระยะให้ครบ', true); return;
+  }
+  const r = az * Math.PI / 180;
+  const N2 = n + d * Math.cos(r), E2 = e + d * Math.sin(r);
+  out('fwdRes', `มุม AZ: <b>${toDMS(az)}</b><br>N = <b>${fmt(N2,3)}</b><br>E = <b>${fmt(E2,3)}</b>`);
+}
+
+// ---------- 3. Area ----------
+function doArea(){
+  const lines = $('ar_pts').value.split(/\n/).map(l => l.trim()).filter(l => l !== '');
+  const pts = [];
+  for(const l of lines){
+    const p = l.split(/[\s;\t]+/).map(num);
+    if(p.length < 2 || !isFinite(p[0]) || !isFinite(p[1])){
+      out('areaRes', `ข้อมูลไม่ถูกต้อง: "${l}"`, true); return;
+    }
+    pts.push({n: p[0], e: p[1]});
+  }
+  if(pts.length < 3){ out('areaRes', 'ต้องมีอย่างน้อย 3 จุด', true); return; }
+  let sum = 0;
+  for(let i = 0; i < pts.length; i++){
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    sum += a.e * b.n - b.e * a.n;
+  }
+  const A = Math.abs(sum) / 2;
+  const rai = Math.floor(A / 1600);
+  const rem1 = A - rai * 1600;
+  const ngan = Math.floor(rem1 / 400);
+  const rem2 = rem1 - ngan * 400;
+  const wa = rem2 / 4;
+  out('areaRes',
+    `พื้นที่ <b>${fmt(A,3)}</b> ตร.ม.<br>` +
+    `= <b>${rai}</b> ไร่ <b>${ngan}</b> งาน <b>${fmt(wa,2)}</b> ตร.ว.<br>` +
+    `<span class="hint">(${pts.length} จุด)</span>`);
+}
+
+// ---------- 4. Angle converter ----------
+function doAngle(){
+  const deg = parseAngle($('g_in').value);
+  if(isNaN(deg)){ out('angRes', 'กรุณาใส่มุมให้ถูกต้อง', true); return; }
+  out('angRes',
+    `ทศนิยม: <b>${fmt(deg,6)}°</b><br>` +
+    `D M S: <b>${toDMS(deg)}</b><br>` +
+    `เรเดียน: <b>${fmt(deg*Math.PI/180,6)}</b>`);
+}
+// ---------- 5. Chainage / Offset ----------
+// มุมราบ (องศา) จากจุด 1 ไปจุด 2 ใช้ atan2(ΔE, ΔN) ทิศเหนือ = 0°, ตามเข็ม
+function azimuth(n1, e1, n2, e2){
+  let a = Math.atan2(e2 - e1, n2 - n1) * 180 / Math.PI;
+  return (a + 360) % 360;
+}
+let base = null, chCount = 0;
+function setBase(){
+  const n1 = num($('c_n1').value), e1 = num($('c_e1').value);
+  const n2 = num($('c_n2').value), e2 = num($('c_e2').value);
+  const L  = num($('c_L').value);
+  if(!isFinite(n1)||!isFinite(e1)||!isFinite(n2)||!isFinite(e2)||!isFinite(L)){
+    out('chErr', 'กรุณาใส่พิกัดจุด 1, จุด 2 และ L ให้ครบ', true); return;
+  }
+  if(n1 === n2 && e1 === e2){ out('chErr', 'จุด 1 และจุด 2 ซ้ำกัน', true); return; }
+  base = { n1, e1, L, az12: azimuth(n1, e1, n2, e2) };
+  $('chErr').classList.add('hidden');
+  $('chBox').classList.remove('hidden');
+  $('baseLabel').textContent = `เส้นฐาน: ยาว ${fmt(Math.hypot(n2-n1,e2-e1),3)} ม. ทิศ ${toDMS(base.az12)}  |  L = ${fmt(L,3)}`;
+  $('c_n3').focus();
+}
+function addCH(){
+  if(!base){ out('chRes', 'กรุณายืนยันเส้นฐานก่อน', true); return; }
+  const n = num($('c_n3').value), e = num($('c_e3').value);
+  if(!isFinite(n) || !isFinite(e)){ out('chRes', 'กรุณาใส่ N และ E ของจุดให้ครบ', true); return; }
+  const dn = n - base.n1, de = e - base.e1;
+  const D = Math.hypot(dn, de);
+  const az13 = azimuth(base.n1, base.e1, n, e);
+  const theta = (az13 - base.az12) * Math.PI / 180;
+  const chain = base.L + D * Math.cos(theta);
+  const offset = D * Math.sin(theta);
+  const side = offset >= 0 ? 'ขวา' : 'ซ้าย';
+  chCount++;
+  out('chRes', `จุด ${chCount}: Chainage <b>${fmt(chain,3)}</b> ม.<br>Offset <b>${fmt(Math.abs(offset),3)}</b> ม. (${side})<br>ระยะจากจุด 1 = <b>${fmt(D,3)}</b> ม.`);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${chCount}</td><td>${fmt(chain,3)}</td><td>${fmt(offset,3)}</td><td>${side}</td>`;
+  $('chTable').querySelector('tbody').appendChild(tr);
+  $('c_n3').value = ''; $('c_e3').value = ''; $('c_n3').focus();
+}
+function clearCH(){
+  chCount = 0;
+  $('chTable').querySelector('tbody').innerHTML = '';
+  $('chRes').classList.add('hidden');
+}
 </script>
 </body>
 </html>
