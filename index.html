@@ -3,258 +3,469 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>โปรแกรมคำนวณงานสำรวจ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>เครื่องมือวิศวกรรมสำรวจ</title>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#1d2430;--muted:#6b7585;--accent:#1565c0;--line:#d9dee6;--sec:#e8eef7}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,system-ui,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
-header{background:var(--accent);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;font-weight:600;font-size:18px}
-nav{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav button{flex:1 0 auto;padding:12px 14px;border:0;background:none;font-size:15px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;font-family:inherit}
-nav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
-main{max-width:560px;margin:0 auto;padding:16px}
-.card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-h2{font-size:17px;margin:0 0 8px}
-.hint{color:var(--muted);font-size:13px;margin:6px 0 0;line-height:1.5}
-label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-input,textarea{width:100%;font-size:18px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
-textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.go{width:100%;margin-top:14px;padding:13px;font-size:17px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-family:inherit}
-button.sec{background:var(--sec);color:var(--accent)}
-.res{margin-top:14px;padding:12px;border-radius:10px;background:#eef6ee;font-size:15px;line-height:1.8}
+:root{
+  --bg:#eef1f5; --card:#fff; --ink:#1d2430; --sub:#6b7480; --line:#e3e7ec;
+  --navy:#1f2f44; --accent:#2f7d5b; --accent2:#c4691c; --green-bar:#1f5a3f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1520; --card:#18212e; --ink:#e8edf3; --sub:#97a3b3; --line:#263245;
+    --navy:#2a3c57; --accent:#3fa67a; --accent2:#e08a3c; --green-bar:#1f5a3f;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Sarabun","Noto Sans Thai",system-ui,-apple-system,sans-serif;font-size:16px}
+.screen{display:none;min-height:100vh}
+.screen.active{display:block}
+header.top{padding:22px 20px 10px}
+header.top h1{margin:0;font-size:24px;font-weight:600}
+header.top p{margin:6px 0 0;color:var(--sub);font-size:14px;line-height:1.5}
+.section-title{padding:18px 20px 8px;color:var(--sub);font-size:14px}
+.group{background:var(--card);margin:0 16px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;padding:14px;border:0;border-bottom:1px solid var(--line);cursor:pointer;background:none;width:100%;text-align:left;color:inherit;font:inherit}
+.row:last-child{border-bottom:0}
+.row:active{background:var(--line)}
+.icon{flex:0 0 46px;height:46px;border-radius:12px;background:var(--navy);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px}
+.icon.warm{background:var(--accent2)}
+.icon.green{background:var(--accent)}
+.row .txt{flex:1;min-width:0}
+.row .name{font-size:16px;font-weight:600}
+.row .desc{font-size:12.5px;color:var(--sub);margin-top:3px;line-height:1.4}
+.chev{color:var(--sub);font-size:20px}
+.updbar{position:fixed;left:0;right:0;bottom:0;background:var(--green-bar);color:#d9f5e6;text-align:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));font-size:14px;display:none;z-index:20}
+.updbar.show{display:block}
+
+/* module screens */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bar button.back{background:none;border:0;color:var(--accent);font-size:16px;padding:6px 4px;cursor:pointer;font-family:inherit}
+.bar h2{margin:0;font-size:18px;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
+.tab{flex:1 1 40%;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pad{padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--sub)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--sub)}
+.field input,.field textarea,.card textarea{font:inherit;font-size:18px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.card textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px}
+.field input:focus,.card textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.res{font-size:15px;line-height:1.8}
 .res b{font-variant-numeric:tabular-nums}
-.err{background:#fdecea;color:#b71c1c}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.muted{color:var(--sub);font-size:13px}
+.hist{margin-top:10px;font-size:14px}
+.hist div{padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.err{color:#c0392b;font-size:14px;min-height:20px}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
-.hidden{display:none!important}
 </style>
 </head>
 <body>
-<header>โปรแกรมคำนวณงานสำรวจ</header>
-<nav>
-  <button data-tab="az" class="on" onclick="show('az')">AZ &amp; DIST</button>
-  <button data-tab="fwd" onclick="show('fwd')">พิกัดจาก AZ+ระยะ</button>
-  <button data-tab="area" onclick="show('area')">พื้นที่</button>
-  <button data-tab="ang" onclick="show('ang')">แปลงมุม</button>
-  <button data-tab="ch" onclick="show('ch')">Left Line</button>
-</nav>
 
-<main>
+<!-- ============ HOME MENU ============ -->
+<section id="home" class="screen active">
+  <header class="top">
+    <h1>เครื่องมือวิศวกรรมสำรวจ</h1>
+    <p>เลือกเครื่องมือที่ต้องการใช้งาน</p>
+  </header>
 
-<!-- ============ 1. AZ & DIST ============ -->
-<section data-tab="az">
-  <div class="card">
-    <h2>1) จุดตั้งกล้อง (INST)</h2>
-    <div class="row">
-      <div><label>N</label><input id="i_n" inputmode="decimal" placeholder="เช่น 1500.000"></div>
-      <div><label>E</label><input id="i_e" inputmode="decimal" placeholder="เช่น 2300.000"></div>
-    </div>
-    <button class="go sec" onclick="setInst()">ยืนยัน INST</button>
-    <div id="azErr" class="res hidden"></div>
+  <div class="section-title">คำนวณงานสำรวจ</div>
+  <div class="group">
+    <button class="row" onclick="openMod('coord')">
+      <div class="icon">⌖</div>
+      <div class="txt"><div class="name">คำนวณพิกัด</div><div class="desc">ระยะ-ทิศ พิกัดจากระยะ-ทิศ พื้นที่จากพิกัด แปลงมุม</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="openMod('ch')">
+      <div class="icon green">⟂</div>
+      <div class="txt"><div class="name">Left Line</div><div class="desc">Chainage และ Offset ของจุดเทียบกับเส้นฐาน 2 จุด</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="openMod('road')">
+      <div class="icon">⌒</div>
+      <div class="txt"><div class="name">คำนวณโค้งถนน</div><div class="desc">โค้งวงกลม และโค้ง Spiral ค่า T, L, E, M, BC, EC, TS, SC, CS, ST</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('แนวถนน (หลาย PI)')">
+      <div class="icon">〰</div>
+      <div class="txt"><div class="name">แนวถนน (หลาย PI)</div><div class="desc">แนวราบ-ระดับทั้งสาย ยกโค้ง ขยายผิวทาง พิกัด/ระดับขอบทางทุกสถานี</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('วางผังกริดอาคาร')">
+      <div class="icon">▦</div>
+      <div class="txt"><div class="name">วางผังกริดอาคาร</div><div class="desc">พิกัดจุดตัดกริด หมุดอ้างอิงนอกแนว เส้นทแยงเช็คฉาก</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('แบ่งแปลงที่ดิน')">
+      <div class="icon">▤</div>
+      <div class="txt"><div class="name">แบ่งแปลงที่ดิน</div><div class="desc">แบ่งตามเนื้อที่หรือหน้ากว้าง กันทาง พิกัดหมุดใหม่</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="openLev()">
+      <div class="icon">◣</div>
+      <div class="txt"><div class="name">คำนวณค่าระดับ</div><div class="desc">สโลป สมุดระดับ ระดับจากกล้อง</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('ปริมาตรกองดิน NEZ')">
+      <div class="icon warm">⛰</div>
+      <div class="txt"><div class="name">ปริมาตรกองดิน NEZ</div><div class="desc">TIN 2D/3D ภาคตัด วัสดุขุดถมและถนน</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('บันทึกพิกัดสนาม')">
+      <div class="icon">✎</div>
+      <div class="txt"><div class="name">บันทึกพิกัดสนาม</div><div class="desc">จดค่า N E Z CODE แยกงาน นำเข้า/ส่งออกไฟล์ CSV</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('เดินหาหมุด GPS')">
+      <div class="icon">➤</div>
+      <div class="txt"><div class="name">เดินหาหมุด GPS</div><div class="desc">นำทางไปหมุด เดินเก็บจุดรายละเอียด ระยะ เนื้อที่</div></div>
+      <div class="chev">›</div>
+    </button>
   </div>
 
-  <div class="card hidden" id="fsBox">
-    <h2>2) จุดเป้าหมาย (FS)</h2>
-    <p class="hint" id="instLabel"></p>
-    <div class="row">
-      <div><label>N</label><input id="f_n" inputmode="decimal"></div>
-      <div><label>E</label><input id="f_e" inputmode="decimal"></div>
+  <div class="section-title">คำนวณงานทั่วไป</div>
+  <div class="group">
+    <button class="row" onclick="soon('คำนวณงานก่อสร้าง')">
+      <div class="icon warm">▩</div>
+      <div class="txt"><div class="name">คำนวณงานก่อสร้าง</div><div class="desc">คอนกรีต เหล็กเสริม ไม้แบบ ก่อฉาบ ถนน ระบายน้ำ BOQ</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('บาคัตลิสต์')">
+      <div class="icon">⊔</div>
+      <div class="txt"><div class="name">บาคัตลิสต์</div><div class="desc">ความยาวตัด ขอ ต่อทาบ แผนตัดเหล็กเส้น น้ำหนัก ราคา CSV</div></div>
+      <div class="chev">›</div>
+    </button>
+    <button class="row" onclick="soon('คำนวณบันได')">
+      <div class="icon warm">⟋</div>
+      <div class="txt"><div class="name">คำนวณบันได</div><div class="desc">ลูกตั้ง ลูกนอน บันได L/U และบันไดวน</div></div>
+      <div class="chev">›</div>
+    </button>
+  </div>
+  <div style="height:40px"></div>
+</section>
+
+<!-- ============ COORDINATE MODULE (4 tabs) ============ -->
+<section id="coord" class="screen">
+  <div class="bar">
+    <button class="back" onclick="goHome()">‹ กลับ</button>
+    <h2>คำนวณพิกัด</h2>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="ct1" onclick="showCT(1)">ระยะ-ทิศ</button>
+    <button class="tab" id="ct2" onclick="showCT(2)">พิกัดจากระยะ-ทิศ</button>
+    <button class="tab" id="ct3" onclick="showCT(3)">พื้นที่</button>
+    <button class="tab" id="ct4" onclick="showCT(4)">แปลงมุม</button>
+  </div>
+
+  <!-- Tab 1: AZ & DIST -->
+  <div id="cp1" class="pad">
+    <div class="card">
+      <h3>ตั้งกล้อง (INST)</h3>
+      <div class="two">
+        <div class="field"><label>N</label><input id="instN" type="text" inputmode="decimal" placeholder="0.000"></div>
+        <div class="field"><label>E</label><input id="instE" type="text" inputmode="decimal" placeholder="0.000"></div>
+      </div>
     </div>
-    <button class="go" onclick="addFS()">คำนวณ</button>
-    <div id="azRes" class="res hidden"></div>
-    <table id="azTable">
-      <thead><tr><th>FS</th><th>AZ (D M S)</th><th>AZ (°)</th><th>ระยะ (ม.)</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <button class="go sec" onclick="clearFS()">ล้างตาราง</button>
+    <div class="card">
+      <h3>จุดเล็ง (FS)</h3>
+      <div class="two">
+        <div class="field"><label>N</label><input id="fsN" type="text" inputmode="decimal" placeholder="0.000"></div>
+        <div class="field"><label>E</label><input id="fsE" type="text" inputmode="decimal" placeholder="0.000"></div>
+      </div>
+      <div class="err" id="err1"></div>
+      <button class="btn" onclick="calcAzDist()">คำนวณ</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="clearFS()">ล้างจุดเล็ง</button>
+    </div>
+    <div class="card hidden" id="out1">
+      <h3>ผลลัพธ์</h3>
+      <div class="res" id="res1"></div>
+    </div>
+    <div class="card hidden" id="histCard">
+      <h3>ประวัติการคำนวณ</h3>
+      <div class="hist" id="hist"></div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Coordinates from AZ + DIST -->
+  <div id="cp2" class="pad hidden">
+    <div class="card">
+      <h3>จุดเริ่มต้น</h3>
+      <div class="two">
+        <div class="field"><label>N</label><input id="sN" type="text" inputmode="decimal" placeholder="0.000"></div>
+        <div class="field"><label>E</label><input id="sE" type="text" inputmode="decimal" placeholder="0.000"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>ทิศทาง และ ระยะ</h3>
+      <div class="field"><label>อซิมัท (ทศนิยม หรือ D M S เช่น 45 30 15)</label><input id="az" type="text" inputmode="decimal" placeholder="0.0000"></div>
+      <div class="field"><label>ระยะ (ม.)</label><input id="dist" type="text" inputmode="decimal" placeholder="0.000"></div>
+      <div class="err" id="err2"></div>
+      <button class="btn" onclick="calcCoord()">คำนวณพิกัดใหม่</button>
+    </div>
+    <div class="card hidden" id="out2">
+      <h3>พิกัดจุดใหม่</h3>
+      <div class="res" id="res2"></div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Area -->
+  <div id="cp3" class="pad hidden">
+    <div class="card">
+      <h3>พิกัดจุด เรียงตามลำดับ (1 จุดต่อ 1 บรรทัด: N ช่องว่าง E)</h3>
+      <textarea id="ar_pts" rows="7" placeholder="1500.000 2300.000&#10;1520.500 2340.250&#10;1480.200 2360.000"></textarea>
+      <p class="muted">ใช้จุด (.) เป็นทศนิยม ไม่ต้องใส่จุดปิดซ้ำ โปรแกรมปิดรูปให้อัตโนมัติ</p>
+      <div class="err" id="errArea"></div>
+      <button class="btn" onclick="doArea()">คำนวณพื้นที่</button>
+    </div>
+    <div class="card hidden" id="outArea">
+      <h3>ผลลัพธ์</h3>
+      <div class="res" id="resArea"></div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Angle converter -->
+  <div id="cp4" class="pad hidden">
+    <div class="card">
+      <h3>แปลงมุม D M S ↔ ทศนิยม</h3>
+      <div class="field"><label>มุม (D M S หรือ ทศนิยม)</label><input id="g_in" type="text" inputmode="decimal" placeholder="120 15 30 หรือ 120.258333"></div>
+      <div class="err" id="errAng"></div>
+      <button class="btn" onclick="doAngle()">แปลง</button>
+    </div>
+    <div class="card hidden" id="outAng">
+      <h3>ผลลัพธ์</h3>
+      <div class="res" id="resAng"></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ 2. Forward ============ -->
-<section data-tab="fwd" class="hidden">
-  <div class="card">
-    <h2>พิกัดจากมุมราบและระยะ</h2>
-    <div class="row">
-      <div><label>N เริ่มต้น</label><input id="s_n" inputmode="decimal"></div>
-      <div><label>E เริ่มต้น</label><input id="s_e" inputmode="decimal"></div>
+<!-- ============ LEFT LINE MODULE ============ -->
+<section id="ch" class="screen">
+  <div class="bar">
+    <button class="back" onclick="goHome()">‹ กลับ</button>
+    <h2>Left Line</h2>
+  </div>
+  <div class="pad">
+    <div class="card">
+      <h3>1) เส้นฐาน (จุด 1 → จุด 2)</h3>
+      <div class="two">
+        <div class="field"><label>N จุด 1</label><input id="c_n1" type="text" inputmode="decimal"></div>
+        <div class="field"><label>E จุด 1</label><input id="c_e1" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>N จุด 2</label><input id="c_n2" type="text" inputmode="decimal"></div>
+        <div class="field"><label>E จุด 2</label><input id="c_e2" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label>L = Chainage ของจุด 1</label><input id="c_L" type="text" inputmode="decimal" value="0"></div>
+      <div class="err" id="chErr"></div>
+      <button class="btn ghost" onclick="setBase()">ยืนยันเส้นฐาน</button>
     </div>
-    <label>มุมราบ AZ (D.MMSS หรือ องศาทศนิยม)</label>
-    <input id="s_az" inputmode="decimal" placeholder="เช่น 45 30 15 หรือ 45.504167">
-    <label>ระยะทาง (ม.)</label>
-    <input id="s_d" inputmode="decimal">
-    <button class="go" onclick="doForward()">คำนวณพิกัด</button>
-    <div id="fwdRes" class="res hidden"></div>
-    <p class="hint">มุมกรอกเป็น D M S คั่นด้วยเว้นวรรค เช่น 45 30 15 หรือกรอกเป็นทศนิยมก็ได้</p>
+
+    <div class="card hidden" id="chBox">
+      <h3>2) จุดที่ต้องการคำนวณ</h3>
+      <p class="muted" id="baseLabel"></p>
+      <div class="two">
+        <div class="field"><label>N</label><input id="c_n3" type="text" inputmode="decimal"></div>
+        <div class="field"><label>E</label><input id="c_e3" type="text" inputmode="decimal"></div>
+      </div>
+      <div class="err" id="chErr2"></div>
+      <button class="btn" onclick="addCH()">คำนวณ</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="clearCH()">ล้างตาราง</button>
+      <div id="chRes" class="res" style="margin-top:12px"></div>
+      <table>
+        <thead><tr><th>จุด</th><th>Chainage (ม.)</th><th>Offset (ม.)</th><th>ด้าน</th></tr></thead>
+        <tbody id="chTable"></tbody>
+      </table>
+      <p class="muted" style="margin-top:10px">Offset บวก = ทางขวาของเส้นฐาน (ทิศจากจุด 1 ไปจุด 2) ค่าลบ = ทางซ้าย</p>
+    </div>
   </div>
 </section>
 
-<!-- ============ 3. Area ============ -->
-<section data-tab="area" class="hidden">
-  <div class="card">
-    <h2>พื้นที่จากพิกัด (สูตร Shoelace)</h2>
-    <label>พิกัดจุด เรียงตามลำดับ 1 จุดต่อ 1 บรรทัด (N ช่องว่าง E)</label>
-    <textarea id="ar_pts" rows="7" placeholder="1500.000 2300.000&#10;1520.500 2340.250&#10;1480.200 2360.000"></textarea>
-    <p class="hint">ใช้จุด (.) เป็นทศนิยม ไม่ต้องใส่จุดปิดซ้ำ โปรแกรมปิดรูปให้อัตโนมัติ</p>
-    <button class="go" onclick="doArea()">คำนวณพื้นที่</button>
-    <div id="areaRes" class="res hidden"></div>
+<!-- ============ LEVELING MODULE ============ -->
+<section id="lev" class="screen">
+  <div class="bar">
+    <button class="back" onclick="goHome()">‹ กลับ</button>
+    <h2>คำนวณค่าระดับ</h2>
+  </div>
+  <div class="pad">
+    <div class="card">
+      <h3>ระดับหมุดหลัก (BM)</h3>
+      <div class="field"><label>ระดับ (ม.)</label><input id="bmElev" type="text" inputmode="decimal" placeholder="0.000"></div>
+    </div>
+    <div class="card">
+      <h3>รายการอ่านค่า</h3>
+      <div class="muted" style="margin-bottom:8px">จุด | BS | IS | FS | ระยะจากจุดก่อน (ม.)</div>
+      <div id="levBody"></div>
+      <button class="btn ghost" onclick="addLevRow()">+ เพิ่มแถว</button>
+      <div style="height:8px"></div>
+      <button class="btn" onclick="calcLev()">คำนวณ</button>
+      <div class="err" id="errLev"></div>
+    </div>
+    <div class="card hidden" id="outLev">
+      <h3>ผลลัพธ์</h3>
+      <div class="res" id="resLev" style="overflow-x:auto"></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ 4. Angle converter ============ -->
-<section data-tab="ang" class="hidden">
-  <div class="card">
-    <h2>แปลงมุม D M S ↔ ทศนิยม</h2>
-    <label>มุม (D M S หรือ ทศนิยม)</label>
-    <input id="g_in" inputmode="decimal" placeholder="เช่น 120 15 30 หรือ 120.258333">
-    <button class="go" onclick="doAngle()">แปลง</button>
-    <div id="angRes" class="res hidden"></div>
+<!-- ============ ROAD CURVE MODULE ============ -->
+<section id="road" class="screen">
+  <div class="bar">
+    <button class="back" onclick="goHome()">‹ กลับ</button>
+    <h2>คำนวณโค้งถนน</h2>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="rt1" onclick="showRoad(1)">โค้งวงกลม</button>
+    <button class="tab" id="rt2" onclick="showRoad(2)">โค้ง Spiral</button>
+  </div>
+  <div class="pad">
+    <div class="card">
+      <h3>ข้อมูลโค้ง</h3>
+      <div class="field"><label>Sta PI (เช่น 0+500.000 หรือ 500)</label><input id="piSta" type="text" placeholder="0+050"></div>
+      <div class="two">
+        <div class="field"><label>Δ (องศา)</label><input id="deltaDeg" type="text" inputmode="decimal" placeholder="60"></div>
+        <div class="field"><label>R (ม.)</label><input id="rad" type="text" inputmode="decimal" placeholder="100"></div>
+      </div>
+      <div id="spiralIn" class="field hidden"><label>Ls (ม.)</label><input id="ls" type="text" inputmode="decimal" placeholder="50"></div>
+      <div class="err" id="errRoad"></div>
+      <button class="btn" onclick="calcRoad()">คำนวณ</button>
+    </div>
+    <div class="card hidden" id="roadOut">
+      <h3>ผลลัพธ์</h3>
+      <div id="resRoad"></div>
+    </div>
   </div>
 </section>
 
-<!-- ============ 5. Left Line ============ -->
-<section data-tab="ch" class="hidden">
-  <div class="card">
-    <h2>Left Line: 1) เส้นฐาน (จุด 1 → จุด 2)</h2>
-    <div class="row">
-      <div><label>N จุด 1</label><input id="c_n1" inputmode="decimal"></div>
-      <div><label>E จุด 1</label><input id="c_e1" inputmode="decimal"></div>
-    </div>
-    <div class="row">
-      <div><label>N จุด 2</label><input id="c_n2" inputmode="decimal"></div>
-      <div><label>E จุด 2</label><input id="c_e2" inputmode="decimal"></div>
-    </div>
-    <label>L = Chainage ของจุด 1</label>
-    <input id="c_L" inputmode="decimal" value="0">
-    <button class="go sec" onclick="setBase()">ยืนยันเส้นฐาน</button>
-    <div id="chErr" class="res hidden"></div>
-  </div>
-
-  <div class="card hidden" id="chBox">
-    <h2>2) จุดที่ต้องการคำนวณ</h2>
-    <p class="hint" id="baseLabel"></p>
-    <div class="row">
-      <div><label>N</label><input id="c_n3" inputmode="decimal"></div>
-      <div><label>E</label><input id="c_e3" inputmode="decimal"></div>
-    </div>
-    <button class="go" onclick="addCH()">คำนวณ</button>
-    <div id="chRes" class="res hidden"></div>
-    <table id="chTable">
-      <thead><tr><th>จุด</th><th>Chainage (ม.)</th><th>Offset (ม.)</th><th>ด้าน</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <button class="go sec" onclick="clearCH()">ล้างตาราง</button>
-    <p class="hint">Offset บวก = ทางขวาของเส้นฐาน (ตามทิศจากจุด 1 ไปจุด 2) ค่าลบ = ทางซ้าย</p>
-  </div>
-</section>
-
-</main>
+<div class="updbar" id="soonbar">ฟังก์ชันนี้กำลังพัฒนา</div>
 
 <script>
+// ---------- helpers ----------
 const $ = id => document.getElementById(id);
-
-// รับตัวเลข ทั้งจุดและจุลภาค (สำหรับแป้นพิมพ์บางรุ่น)
-function num(v){
+// รับทั้งจุดและจุลภาค
+function numv(v){
   v = String(v).trim().replace(/\s+/g,'').replace(/,/g,'.');
-  if(v === '') return NaN;
+  if(v === '' || isNaN(Number(v))) return null;
   return Number(v);
 }
-// แยกมุม D M S หรือทศนิยม -> องศาทศนิยม
+function num(id){ return numv($(id).value); }
+// มุม D M S หรือทศนิยม -> องศาทศนิยม
 function parseAngle(str){
   str = String(str).trim().replace(/,/g,'.');
   if(!str) return NaN;
   const neg = str.startsWith('-');
-  const parts = str.split(/[^0-9.]+/).filter(x => x !== '');
-  if(parts.length === 0) return NaN;
-  const nums = parts.map(Number);
-  if(nums.some(isNaN)) return NaN;
-  const [d=0, m=0, s=0] = nums;
+  const parts = str.split(/[^0-9.]+/).filter(x => x !== '').map(Number);
+  if(parts.length === 0 || parts.some(isNaN)) return NaN;
+  const [d=0, m=0, s=0] = parts;
   return (neg ? -1 : 1) * (d + m/60 + s/3600);
 }
 function fmt(x, d){ return Number(x).toFixed(d); }
-function toDMS(deg){
+function fmtDMS(deg){
   deg = ((deg % 360) + 360) % 360;
   let d = Math.floor(deg);
   let mf = (deg - d) * 60;
   let m = Math.floor(mf);
   let s = (mf - m) * 60;
-  if(s >= 59.995){ s = 0; m++; }
-  if(m >= 60){ m = 0; d++; }
+  if(s >= 59.995){ s = 0; m += 1; }
+  if(m >= 60){ m -= 60; d += 1; }
   if(d >= 360) d -= 360;
-  return `${d}° ${String(m).padStart(2,'0')}' ${s.toFixed(2).padStart(5,'0')}"`;
+  return d + '° ' + String(m).padStart(2,'0') + "' " + s.toFixed(2).padStart(5,'0') + '"';
 }
-function out(id, html, isErr){
-  const el = $(id);
-  el.className = 'res' + (isErr ? ' err' : '');
-  el.innerHTML = html;
+function azimuth(n1, e1, n2, e2){
+  let a = Math.atan2(e2 - e1, n2 - n1) * 180 / Math.PI;
+  return (a + 360) % 360;
+}
+function normAz(a){ a = a % 360; return a < 0 ? a + 360 : a; }
+function openMod(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome(){ openMod('home'); }
+let soonTimer;
+function soon(name){
+  const b = $('soonbar');
+  b.textContent = name + ' — กำลังพัฒนา';
+  b.classList.add('show');
+  clearTimeout(soonTimer);
+  soonTimer = setTimeout(() => b.classList.remove('show'), 1800);
 }
 
-// ---------- Tabs ----------
-function show(name){
-  document.querySelectorAll('section[data-tab]').forEach(s => s.classList.toggle('hidden', s.dataset.tab !== name));
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+// ---------- coordinate module tabs ----------
+function showCT(n){
+  for(let i=1;i<=4;i++){
+    $('cp'+i).classList.toggle('hidden', i!==n);
+    $('ct'+i).classList.toggle('on', i===n);
+  }
 }
 
 // ---------- 1. AZ & DIST ----------
-let inst = null, fsCount = 0;
-function setInst(){
-  const n = num($('i_n').value), e = num($('i_e').value);
-  if(!isFinite(n) || !isFinite(e)){
-    out('azErr', 'กรุณาใส่ N และ E ของ INST ให้ครบ', true);
-    return;
-  }
-  inst = {n, e};
-  $('azErr').classList.add('hidden');
-  $('fsBox').classList.remove('hidden');
-  $('instLabel').textContent = `INST: N ${fmt(n,3)}  E ${fmt(e,3)}`;
-  $('f_n').focus();
-}
-function addFS(){
-  if(!inst){ out('azRes', 'กรุณายืนยัน INST ก่อน', true); return; }
-  const n = num($('f_n').value), e = num($('f_e').value);
-  if(!isFinite(n) || !isFinite(e)){ out('azRes', 'กรุณาใส่ N และ E ของ FS ให้ครบ', true); return; }
-  const dn = n - inst.n, de = e - inst.e;
-  let az = Math.atan2(de, dn) * 180 / Math.PI;
-  az = (az + 360) % 360;
-  const dist = Math.hypot(dn, de);
-  fsCount++;
-  out('azRes', `FS ${fsCount}: AZ <b>${toDMS(az)}</b> (${fmt(az,4)}°)<br>ระยะ <b>${fmt(dist,3)}</b> ม.`);
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${fsCount}</td><td>${toDMS(az)}</td><td>${fmt(az,4)}</td><td>${fmt(dist,3)}</td>`;
-  $('azTable').querySelector('tbody').appendChild(tr);
-  $('f_n').value = ''; $('f_e').value = ''; $('f_n').focus();
+let history1 = [];
+function calcAzDist(){
+  $('err1').textContent = '';
+  const n1 = num('instN'), e1 = num('instE'), n2 = num('fsN'), e2 = num('fsE');
+  if([n1,e1,n2,e2].some(v => v === null)){ $('err1').textContent = 'กรุณากรอกพิกัดให้ครบ'; return; }
+  const dN = n2 - n1, dE = e2 - e1;
+  const dist = Math.hypot(dN, dE);
+  if(dist === 0){ $('err1').textContent = 'จุดเล็งซ้ำกับจุดตั้งกล้อง'; return; }
+  const az = normAz(Math.atan2(dE, dN) * 180 / Math.PI);
+  $('res1').innerHTML =
+    'อซิมัท: <b>' + fmtDMS(az) + '</b><br>' +
+    'อซิมัท (ทศนิยม): <b>' + az.toFixed(4) + '°</b><br>' +
+    'ระยะทาง: <b>' + dist.toFixed(3) + ' ม.</b>';
+  $('out1').classList.remove('hidden');
+  history1.unshift('FS (' + e2.toFixed(3) + ', ' + n2.toFixed(3) + ')  ' + fmtDMS(az) + '  ' + dist.toFixed(3) + ' ม.');
+  history1 = history1.slice(0, 20);
+  $('hist').innerHTML = history1.map(h => '<div>' + h + '</div>').join('');
+  $('histCard').classList.remove('hidden');
 }
 function clearFS(){
-  fsCount = 0;
-  $('azTable').querySelector('tbody').innerHTML = '';
-  $('azRes').classList.add('hidden');
+  ['fsN','fsE'].forEach(id => $(id).value = '');
+  $('out1').classList.add('hidden');
+  $('err1').textContent = '';
 }
 
-// ---------- 2. Forward ----------
-function doForward(){
-  const n = num($('s_n').value), e = num($('s_e').value);
-  const az = parseAngle($('s_az').value), d = num($('s_d').value);
-  if(!isFinite(n) || !isFinite(e) || isNaN(az) || !isFinite(d)){
-    out('fwdRes', 'กรุณาใส่ N, E, มุม AZ และระยะให้ครบ', true); return;
-  }
+// ---------- 2. Coordinates from AZ + DIST ----------
+function calcCoord(){
+  $('err2').textContent = '';
+  const n = num('sN'), e = num('sE');
+  const az = parseAngle($('az').value), d = num('dist');
+  if(n === null || e === null || isNaN(az) || d === null){ $('err2').textContent = 'กรุณากรอกค่าให้ครบ'; return; }
   const r = az * Math.PI / 180;
-  const N2 = n + d * Math.cos(r), E2 = e + d * Math.sin(r);
-  out('fwdRes', `มุม AZ: <b>${toDMS(az)}</b><br>N = <b>${fmt(N2,3)}</b><br>E = <b>${fmt(E2,3)}</b>`);
+  const n2 = n + d * Math.cos(r);
+  const e2 = e + d * Math.sin(r);
+  $('res2').innerHTML =
+    'อซิมัท: <b>' + fmtDMS(az) + '</b><br>' +
+    'N: <b>' + n2.toFixed(3) + '</b><br>E: <b>' + e2.toFixed(3) + '</b>';
+  $('out2').classList.remove('hidden');
 }
 
 // ---------- 3. Area ----------
 function doArea(){
+  $('errArea').textContent = '';
   const lines = $('ar_pts').value.split(/\n/).map(l => l.trim()).filter(l => l !== '');
   const pts = [];
   for(const l of lines){
-    const p = l.split(/[\s;\t]+/).map(num);
-    if(p.length < 2 || !isFinite(p[0]) || !isFinite(p[1])){
-      out('areaRes', `ข้อมูลไม่ถูกต้อง: "${l}"`, true); return;
+    const p = l.split(/[\s;\t]+/).map(numv);
+    if(p.length < 2 || p[0] === null || p[1] === null){
+      $('errArea').textContent = 'ข้อมูลไม่ถูกต้อง: "' + l + '"'; return;
     }
     pts.push({n: p[0], e: p[1]});
   }
-  if(pts.length < 3){ out('areaRes', 'ต้องมีอย่างน้อย 3 จุด', true); return; }
+  if(pts.length < 3){ $('errArea').textContent = 'ต้องมีอย่างน้อย 3 จุด'; return; }
   let sum = 0;
   for(let i = 0; i < pts.length; i++){
     const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -266,64 +477,193 @@ function doArea(){
   const ngan = Math.floor(rem1 / 400);
   const rem2 = rem1 - ngan * 400;
   const wa = rem2 / 4;
-  out('areaRes',
-    `พื้นที่ <b>${fmt(A,3)}</b> ตร.ม.<br>` +
-    `= <b>${rai}</b> ไร่ <b>${ngan}</b> งาน <b>${fmt(wa,2)}</b> ตร.ว.<br>` +
-    `<span class="hint">(${pts.length} จุด)</span>`);
+  $('resArea').innerHTML =
+    'พื้นที่ <b>' + fmt(A,3) + '</b> ตร.ม.<br>' +
+    '= <b>' + rai + '</b> ไร่ <b>' + ngan + '</b> งาน <b>' + fmt(wa,2) + '</b> ตร.ว.<br>' +
+    '<span class="muted">(' + pts.length + ' จุด)</span>';
+  $('outArea').classList.remove('hidden');
 }
 
 // ---------- 4. Angle converter ----------
 function doAngle(){
+  $('errAng').textContent = '';
   const deg = parseAngle($('g_in').value);
-  if(isNaN(deg)){ out('angRes', 'กรุณาใส่มุมให้ถูกต้อง', true); return; }
-  out('angRes',
-    `ทศนิยม: <b>${fmt(deg,6)}°</b><br>` +
-    `D M S: <b>${toDMS(deg)}</b><br>` +
-    `เรเดียน: <b>${fmt(deg*Math.PI/180,6)}</b>`);
+  if(isNaN(deg)){ $('errAng').textContent = 'กรุณาใส่มุมให้ถูกต้อง'; return; }
+  $('resAng').innerHTML =
+    'ทศนิยม: <b>' + fmt(deg,6) + '°</b><br>' +
+    'D M S: <b>' + fmtDMS(deg) + '</b><br>' +
+    'เรเดียน: <b>' + fmt(deg*Math.PI/180,6) + '</b>';
+  $('outAng').classList.remove('hidden');
 }
-// ---------- 5. Chainage / Offset ----------
-// มุมราบ (องศา) จากจุด 1 ไปจุด 2 ใช้ atan2(ΔE, ΔN) ทิศเหนือ = 0°, ตามเข็ม
-function azimuth(n1, e1, n2, e2){
-  let a = Math.atan2(e2 - e1, n2 - n1) * 180 / Math.PI;
-  return (a + 360) % 360;
-}
+
+// ---------- Left Line ----------
 let base = null, chCount = 0;
 function setBase(){
-  const n1 = num($('c_n1').value), e1 = num($('c_e1').value);
-  const n2 = num($('c_n2').value), e2 = num($('c_e2').value);
-  const L  = num($('c_L').value);
-  if(!isFinite(n1)||!isFinite(e1)||!isFinite(n2)||!isFinite(e2)||!isFinite(L)){
-    out('chErr', 'กรุณาใส่พิกัดจุด 1, จุด 2 และ L ให้ครบ', true); return;
-  }
-  if(n1 === n2 && e1 === e2){ out('chErr', 'จุด 1 และจุด 2 ซ้ำกัน', true); return; }
+  $('chErr').textContent = '';
+  const n1 = num('c_n1'), e1 = num('c_e1'), n2 = num('c_n2'), e2 = num('c_e2'), L = num('c_L');
+  if([n1,e1,n2,e2,L].some(v => v === null)){ $('chErr').textContent = 'กรุณาใส่พิกัดจุด 1, จุด 2 และ L ให้ครบ'; return; }
+  if(n1 === n2 && e1 === e2){ $('chErr').textContent = 'จุด 1 และจุด 2 ซ้ำกัน'; return; }
   base = { n1, e1, L, az12: azimuth(n1, e1, n2, e2) };
-  $('chErr').classList.add('hidden');
   $('chBox').classList.remove('hidden');
-  $('baseLabel').textContent = `เส้นฐาน: ยาว ${fmt(Math.hypot(n2-n1,e2-e1),3)} ม. ทิศ ${toDMS(base.az12)}  |  L = ${fmt(L,3)}`;
+  $('baseLabel').textContent = 'เส้นฐาน: ยาว ' + fmt(Math.hypot(n2-n1,e2-e1),3) + ' ม. ทิศ ' + fmtDMS(base.az12) + '  |  L = ' + fmt(L,3);
   $('c_n3').focus();
 }
 function addCH(){
-  if(!base){ out('chRes', 'กรุณายืนยันเส้นฐานก่อน', true); return; }
-  const n = num($('c_n3').value), e = num($('c_e3').value);
-  if(!isFinite(n) || !isFinite(e)){ out('chRes', 'กรุณาใส่ N และ E ของจุดให้ครบ', true); return; }
-  const dn = n - base.n1, de = e - base.e1;
-  const D = Math.hypot(dn, de);
+  $('chErr2').textContent = '';
+  if(!base){ $('chErr2').textContent = 'กรุณายืนยันเส้นฐานก่อน'; return; }
+  const n = num('c_n3'), e = num('c_e3');
+  if(n === null || e === null){ $('chErr2').textContent = 'กรุณาใส่ N และ E ของจุดให้ครบ'; return; }
+  const D = Math.hypot(n - base.n1, e - base.e1);
   const az13 = azimuth(base.n1, base.e1, n, e);
   const theta = (az13 - base.az12) * Math.PI / 180;
   const chain = base.L + D * Math.cos(theta);
   const offset = D * Math.sin(theta);
   const side = offset >= 0 ? 'ขวา' : 'ซ้าย';
   chCount++;
-  out('chRes', `จุด ${chCount}: Chainage <b>${fmt(chain,3)}</b> ม.<br>Offset <b>${fmt(Math.abs(offset),3)}</b> ม. (${side})<br>ระยะจากจุด 1 = <b>${fmt(D,3)}</b> ม.`);
+  $('chRes').innerHTML = 'จุด ' + chCount + ': Chainage <b>' + fmt(chain,3) + '</b> ม.<br>Offset <b>' + fmt(Math.abs(offset),3) + '</b> ม. (' + side + ')<br>ระยะจากจุด 1 = <b>' + fmt(D,3) + '</b> ม.';
   const tr = document.createElement('tr');
-  tr.innerHTML = `<td>${chCount}</td><td>${fmt(chain,3)}</td><td>${fmt(offset,3)}</td><td>${side}</td>`;
-  $('chTable').querySelector('tbody').appendChild(tr);
+  tr.innerHTML = '<td>' + chCount + '</td><td>' + fmt(chain,3) + '</td><td>' + fmt(offset,3) + '</td><td>' + side + '</td>';
+  $('chTable').appendChild(tr);
   $('c_n3').value = ''; $('c_e3').value = ''; $('c_n3').focus();
 }
 function clearCH(){
   chCount = 0;
-  $('chTable').querySelector('tbody').innerHTML = '';
-  $('chRes').classList.add('hidden');
+  $('chTable').innerHTML = '';
+  $('chRes').innerHTML = '';
+}
+
+// ---------- Leveling ----------
+// HI = ระดับจุด BS + BS; ระดับจุด = HI − IS/FS; สโลป% = dH / ระยะราบ × 100
+function levInput(ph, dec){
+  return '<input type="text" ' + (dec ? 'inputmode="decimal" ' : '') + 'placeholder="' + ph + '" style="font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0">';
+}
+function addLevRow(){
+  const d = document.createElement('div');
+  d.className = 'lev-row';
+  d.style.cssText = 'display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1.2fr;gap:6px;margin-bottom:6px';
+  d.innerHTML = levInput('จุด', false) + levInput('BS', true) + levInput('IS', true) + levInput('FS', true) + levInput('ระยะ', true);
+  $('levBody').appendChild(d);
+}
+function openLev(){
+  openMod('lev');
+  if(!document.querySelectorAll('.lev-row').length){ addLevRow(); addLevRow(); addLevRow(); }
+}
+function readLevRow(d){
+  const v = [...d.querySelectorAll('input')].map(i => i.value.trim().replace(',', '.'));
+  const n = x => (x === '' || isNaN(Number(x))) ? null : Number(x);
+  return { name: v[0] || '', bs: n(v[1]), is: n(v[2]), fs: n(v[3]), dist: n(v[4]) };
+}
+function calcLev(){
+  const err = $('errLev');
+  err.textContent = '';
+  const bm = num('bmElev');
+  if(bm === null){ err.textContent = 'กรุณากรอกระดับหมุดหลัก'; return; }
+  const rows = [...document.querySelectorAll('.lev-row')].map(readLevRow)
+    .filter(r => r.bs !== null || r.is !== null || r.fs !== null);
+  let cur = bm, hi = null, prevElev = null, out = [];
+  for(const r of rows){
+    let elev = null, hiHere = null;
+    if(r.is !== null || r.fs !== null){
+      if(hi === null){ err.textContent = 'ต้องมีค่า BS ก่อนแถว ' + (r.name || ''); return; }
+      elev = hi - (r.is !== null ? r.is : r.fs);
+    }
+    if(r.bs !== null){
+      const base = (elev !== null) ? elev : cur;
+      hi = base + r.bs;
+      hiHere = hi;
+      if(elev === null) elev = cur;
+    }
+    if(r.fs !== null) cur = elev;
+    let slope = null;
+    if(elev !== null && prevElev !== null && r.dist) slope = (elev - prevElev) / r.dist * 100;
+    if(elev !== null) prevElev = elev;
+    out.push({ name: r.name, bs: r.bs, is: r.is, fs: r.fs, hi: hiHere, elev, slope });
+  }
+  const f = (x, d) => (x === null ? '-' : x.toFixed(d));
+  const cell = 'padding:6px 0;font-variant-numeric:tabular-nums;font-size:14px;border-bottom:1px solid var(--line)';
+  const grid = 'display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.3fr 1.3fr 1fr;gap:4px;min-width:340px';
+  let html = '<div style="' + grid + ';font-size:12px;color:var(--sub);padding-bottom:6px;border-bottom:1px solid var(--line)"><div>จุด</div><div>BS</div><div>IS</div><div>FS</div><div>HI</div><div>ระดับ</div><div>สโลป%</div></div>';
+  for(const o of out){
+    html += '<div style="' + grid + '"><div style="' + cell + '">' + (o.name || '-') + '</div><div style="' + cell + '">' + f(o.bs, 3) + '</div><div style="' + cell + '">' + f(o.is, 3) + '</div><div style="' + cell + '">' + f(o.fs, 3) + '</div><div style="' + cell + '">' + f(o.hi, 3) + '</div><div style="' + cell + '"><b>' + f(o.elev, 3) + '</b></div><div style="' + cell + '">' + f(o.slope, 2) + '</div></div>';
+  }
+  html += '<div class="muted" style="margin-top:10px">HI = ระดับจุด BS + BS, ระดับจุด = HI − IS/FS, สโลป (%) = (ระดับจุดนี้ − จุดก่อน) ÷ ระยะราบ × 100</div>';
+  $('resLev').innerHTML = html;
+  $('outLev').classList.remove('hidden');
+}
+
+// ---------- Road curves ----------
+let roadType = 1;
+function parseSta(s){
+  s = s.trim().replace(',', '.');
+  if(s === '') return null;
+  if(s.includes('+')){
+    const parts = s.split('+');
+    const k = Number(parts[0] === '' ? 0 : parts[0]), m = Number(parts[1]);
+    if(isNaN(k) || isNaN(m)) return null;
+    return k * 1000 + m;
+  }
+  const v = Number(s);
+  return isNaN(v) ? null : v;
+}
+function fmtSta(m){
+  const neg = m < 0, a = Math.abs(m);
+  const k = Math.floor(a / 1000), r = a - k * 1000;
+  return (neg ? '-' : '') + k + '+' + r.toFixed(3).padStart(7, '0');
+}
+function showRoad(n){
+  roadType = n;
+  $('rt1').classList.toggle('on', n === 1);
+  $('rt2').classList.toggle('on', n === 2);
+  $('spiralIn').classList.toggle('hidden', n !== 2);
+  $('roadOut').classList.add('hidden');
+  $('errRoad').textContent = '';
+}
+function openRoad(){ openMod('road'); }
+function calcRoad(){
+  const err = $('errRoad');
+  err.textContent = '';
+  const pi = parseSta($('piSta').value);
+  const dd = num('deltaDeg'), R = num('rad');
+  if(pi === null || dd === null || R === null){ err.textContent = 'กรุณากรอก Sta PI, Δ และ R'; return; }
+  if(R <= 0 || dd <= 0 || dd >= 180){ err.textContent = 'ค่า R หรือ Δ ไม่ถูกต้อง'; return; }
+  const D = dd * Math.PI / 180;
+  const f = (x, d) => x.toFixed(d);
+  let rows = [];
+  if(roadType === 1){
+    const T = R * Math.tan(D / 2);
+    const L = R * D;
+    const E = R * (1 / Math.cos(D / 2) - 1);
+    const M = R * (1 - Math.cos(D / 2));
+    const BC = pi - T, EC = BC + L;
+    rows = [
+      ['T', f(T, 3) + ' ม.'], ['L', f(L, 3) + ' ม.'], ['E', f(E, 3) + ' ม.'], ['M', f(M, 3) + ' ม.'],
+      ['BC', fmtSta(BC)], ['EC', fmtSta(EC)]
+    ];
+  } else {
+    const Ls = num('ls');
+    if(Ls === null || Ls <= 0){ err.textContent = 'กรุณากรอก Ls'; return; }
+    const th = Ls / (2 * R);
+    if(2 * th >= D){ err.textContent = 'Δ ต้องมากกว่า 2θs (ลด Ls หรือเพิ่ม Δ)'; return; }
+    const Xc = Ls * (1 - Ls * Ls / (40 * R * R));
+    const Yc = Ls * Ls / (6 * R);
+    const p = Yc - R * (1 - Math.cos(th));
+    const k = Xc - R * Math.sin(th);
+    const Ts = (R + p) * Math.tan(D / 2) + k;
+    const Es = (R + p) / Math.cos(D / 2) - R;
+    const Lc = R * (D - 2 * th);
+    const Lt = Lc + 2 * Ls;
+    const TS = pi - Ts, SC = TS + Ls, CS = SC + Lc, ST = CS + Ls;
+    rows = [
+      ['θs', f(th * 180 / Math.PI, 4) + '°'], ['Xc', f(Xc, 3) + ' ม.'], ['Yc', f(Yc, 3) + ' ม.'],
+      ['p', f(p, 4) + ' ม.'], ['k', f(k, 3) + ' ม.'], ['Ts', f(Ts, 3) + ' ม.'], ['Es', f(Es, 3) + ' ม.'],
+      ['Lc', f(Lc, 3) + ' ม.'], ['Lt', f(Lt, 3) + ' ม.'],
+      ['TS', fmtSta(TS)], ['SC', fmtSta(SC)], ['CS', fmtSta(CS)], ['ST', fmtSta(ST)]
+    ];
+  }
+  $('resRoad').innerHTML = rows.map(r =>
+    '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums"><span class="muted">' + r[0] + '</span><b>' + r[1] + '</b></div>'
+  ).join('') + '<div class="muted" style="margin-top:10px">ตำแหน่งจุดโค้งคำนวณจาก Sta PI โดยลบระยะ T (หรือ Ts) ก่อนแล้วบวกความยาวโค้ง</div>';
+  $('roadOut').classList.remove('hidden');
 }
 </script>
 </body>
